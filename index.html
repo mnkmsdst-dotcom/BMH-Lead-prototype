@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BMH Thodupuzha Care Lead Tracker</title>
+  <style>
+    :root{--navy:#14263d;--blue:#2563eb;--teal:#0f766e;--bg:#f3f6fa;--line:#e3e9f1;--muted:#64748b;--red:#b42318;--green:#15803d}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182230;font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+    header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    header h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#c8d5e5}.tag{font-size:11px;border:1px solid #496078;border-radius:20px;padding:5px 10px;color:#dbeafe}
+    main{max-width:1200px;margin:24px auto;padding:0 18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px #13243a08}.stat{padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{border:1px solid var(--line);background:white;color:#334155;border-radius:8px;padding:10px 14px;font-weight:650;cursor:pointer}.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
+    .panel{padding:20px;margin-bottom:16px}.panel h2{font-size:17px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:700;color:#475569}input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;background:white;font:inherit;color:#172033}textarea{min-height:75px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#eaf0f7;color:#24364b}.btn.green{background:var(--teal)}.btn.danger{background:#fff0ee;color:var(--red);border:1px solid #f4c7c2}.btn:disabled{opacity:.5;cursor:not-allowed}
+    .dashboard-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.dashboard-stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:16px}.dashboard-stat small{color:var(--muted)}.dashboard-stat strong{display:block;font-size:25px;margin-top:4px}.bar-row{display:grid;grid-template-columns:minmax(110px,150px) 1fr 42px;gap:10px;align-items:center;margin:10px 0}.bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}.bar-track{height:12px;border-radius:8px;background:#e8eef6;overflow:hidden}.bar-fill{height:100%;border-radius:8px;background:var(--blue)}.bar-count{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+    .toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.toolbar input{max-width:320px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;min-width:850px;background:white}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#64748b;background:#f8fafc;position:sticky;top:0}td{font-size:13px}.muted{color:var(--muted)}.pill{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700;background:#eef2ff;color:#3730a3}.pill.green{background:#dcfce7;color:#166534}.pill.amber{background:#fef3c7;color:#92400e}.pill.red{background:#fee2e2;color:#991b1b}.pill.gray{background:#e2e8f0;color:#475569}.empty{text-align:center;padding:30px;color:var(--muted)}.notice{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:11px 13px;border-radius:9px;margin-bottom:14px}.hidden{display:none!important}.row-actions{display:flex;gap:6px;flex-wrap:wrap}.mini{padding:6px 9px;font-size:11px}.foot{color:#64748b;font-size:12px;text-align:center;padding:10px 0 30px}
+    .filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:12px 0}.filter-grid .field{min-width:0}.filter-grid input,.filter-grid select{max-width:none}
+    .process-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 18px}
+    .process-step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#536777;font-size:12px;font-weight:700;position:relative}
+    .process-step strong{display:block;color:var(--navy);font-size:13px;margin-bottom:2px}
+    .process-step:not(:last-child)::after{content:"›";position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--teal);font-size:22px;z-index:2}
+    @media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}header{padding:18px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}}
+  </style>
+  <style>
+    :root{
+      --navy:#073c76;--blue:#0f5eb8;--teal:#0c8f91;--orange:#f36f32;
+      --bg:#f2f6fa;--panel:#fff;--line:#dce6ef;--text:#17283b;--muted:#68798a;
+      --shadow:0 8px 24px rgba(25,54,84,.08)
+    }
+    body{background:var(--bg);color:var(--text)}
+    .app-shell{min-height:100vh;display:grid;grid-template-columns:236px minmax(0,1fr)}
+    .sidebar{background:#fff;border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;z-index:10}
+    .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+    .brand img{width:156px;height:auto;object-fit:contain}
+    .brand .brand-text{font-size:11px;font-weight:800;color:var(--blue);letter-spacing:.08em;text-transform:uppercase}
+    .workspace{min-width:0}
+    header.topbar{background:linear-gradient(105deg,var(--navy),var(--blue) 58%,var(--teal));color:#fff;padding:20px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+    header.topbar h1{font-size:22px;margin:0 0 3px;color:#fff}
+    header.topbar p{margin:0;color:#d9e9f7;font-size:12px}
+    .topbar-meta{display:flex;align-items:center;gap:10px}
+    .topbar-meta .status-dot{width:9px;height:9px;border-radius:50%;background:#62d6a3;box-shadow:0 0 0 4px rgba(98,214,163,.17)}
+    .topbar-meta span:last-child{font-size:12px;color:#e8f4ff}
+    .tabs{display:flex;flex-direction:column;gap:7px;margin:0}
+    .tab{width:100%;border:0;background:transparent;color:#536777;border-radius:9px;padding:11px 12px;text-align:left;font-size:13px;font-weight:700;cursor:pointer;position:relative;transition:.2s ease}
+    .tab:hover{background:#eef5fb;color:var(--navy)}
+    .tab.active{background:linear-gradient(100deg,var(--blue),var(--teal));color:#fff;box-shadow:0 6px 16px rgba(15,94,184,.18)}
+    .tab.active::after{content:"";position:absolute;right:-16px;top:12px;width:3px;height:20px;border-radius:3px;background:var(--orange)}
+    .follow-up-menu{position:relative;width:100%}
+    .follow-up-trigger{display:flex;justify-content:space-between;align-items:center}
+    .follow-up-trigger .chevron{transition:transform .2s ease}
+    .follow-up-trigger[aria-expanded="true"] .chevron{transform:rotate(180deg)}
+    .follow-up-options{position:absolute;left:calc(100% + 8px);top:0;width:220px;padding:7px;border-radius:10px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);z-index:20}
+    .follow-up-option{margin-top:5px}
+    .follow-up-option:first-child{margin-top:0}
+    main{max-width:none;margin:0;padding:24px 30px 36px}
+    .notice{background:#eaf5f8;border:1px solid #bddde3;color:#235a63;padding:12px 14px;border-radius:10px;margin:0 0 18px}
+    .stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}
+    .stat{border:1px solid var(--line);border-radius:12px;padding:17px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .stat::after{content:"";position:absolute;right:-18px;bottom:-28px;width:78px;height:78px;border-radius:50%;background:rgba(15,94,184,.07)}
+    .stat:nth-child(2)::after{background:rgba(243,111,50,.09)}
+    .stat:nth-child(3)::after{background:rgba(12,143,145,.09)}
+    .stat:nth-child(4)::after{background:rgba(7,60,118,.09)}
+    .stat small{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:10px}
+    .stat strong{font-size:27px;color:var(--navy);margin-top:6px}
+    .panel{border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:21px;margin-bottom:18px}
+    .panel h2{color:var(--navy);font-size:18px}
+    .sub{color:var(--muted)}
+    input,select,textarea{border-color:#ccd9e5;border-radius:8px}
+    input:focus,select:focus,textarea:focus{outline:3px solid rgba(15,94,184,.13);border-color:var(--blue)}
+    .btn{background:var(--blue);border-radius:8px;padding:10px 15px;box-shadow:0 4px 10px rgba(15,94,184,.14)}
+    .btn:hover{filter:brightness(.96)}
+    .btn.secondary{background:#edf3f8;color:#30465a;box-shadow:none}
+    .btn.green{background:var(--teal)}
+    .btn.danger{background:#fff1ed;color:#a63a20;border-color:#f4c6ba}
+    .table-wrap{border-color:var(--line);border-radius:10px}
+    th{background:#f3f7fa;color:#536777}
+    tbody tr:hover td{background:#fafcfe}
+    .pill{font-size:10px;padding:4px 9px}
+    .pill.green{background:#ddf5ea;color:#147a50}
+    .pill.amber{background:#fff2da;color:#9b5c10}
+    .pill.red{background:#fde8e5;color:#b13b31}
+    .dashboard-stat{background:#f7fafc;border-color:var(--line)}
+    .bar-fill{background:linear-gradient(90deg,var(--blue),var(--teal))}
+    .foot{color:#82909d}
+    .login-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#073c76,#0f5eb8 55%,#0c8f91)}
+    .login-card{width:min(100%,430px);background:#fff;border-radius:16px;padding:28px;box-shadow:0 18px 50px rgba(7,60,118,.28)}
+    .login-card h1{margin:0 0 6px;color:var(--navy);font-size:24px}
+    .login-card .login-sub{margin:0 0 20px;color:var(--muted)}
+    .login-card .field{margin-bottom:14px}
+    .login-card .btn{width:100%;min-height:46px}
+    .login-help{margin:14px 0 0;color:var(--muted);font-size:12px}
+    .login-error{color:#b42318;font-size:13px;margin:10px 0 0}
+    .topbar-meta .user-block{display:flex;align-items:center;gap:9px}
+    .topbar-meta .user-role{font-size:12px;color:#e8f4ff}
+    .topbar-meta .logout{padding:7px 10px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.32);box-shadow:none}
+    .notification-button{position:relative;min-width:44px;min-height:44px;border:1px solid rgba(255,255,255,.32);border-radius:9px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer}
+    .notification-count{position:absolute;right:-5px;top:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#f36f32;color:#fff;font-size:11px;font-weight:800;line-height:20px;text-align:center}
+    .notification-dialog{width:min(520px,calc(100% - 24px));border:0;border-radius:14px;padding:0;box-shadow:0 24px 70px rgba(7,60,118,.28)}
+    .notification-dialog::backdrop{background:rgba(7,60,118,.55)}
+    .notification-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);background:#f8fafc}
+    .notification-dialog-header h2{margin:0;font-size:18px;color:var(--navy)}
+    .notification-dialog-body{padding:18px}
+    .notification-dialog-body strong{color:var(--navy)}
+    .notification-dialog-body p{margin:8px 0;color:#334155}
+    .notification-dialog-body .notification-route{display:inline-block;margin-top:8px;padding:5px 9px;border-radius:20px;background:#eaf5f8;color:#235a63;font-size:12px;font-weight:700}
+    .matrix-table{min-width:1280px}
+    .matrix-table th,.matrix-table td{text-align:center;white-space:nowrap}
+    .matrix-table th:first-child,.matrix-table td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1}
+    .matrix-table th:first-child{background:#f3f7fa}
+    .matrix-footfall{width:92px;padding:7px 8px;text-align:center}
+    .matrix-total td{font-weight:800;background:#eff6ff!important}
+    .file-view-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid #b9cada;background:#eff6ff;color:var(--blue);border-radius:9px;font-size:18px;font-weight:800;cursor:pointer}
+    .file-view-btn:hover{background:#dbeafe}
+    .editor-dialog{width:min(680px,calc(100% - 24px));max-height:calc(100vh - 24px);border:0;border-radius:14px;padding:0;box-shadow:0 24px 70px rgba(7,60,118,.28)}
+    .editor-dialog::backdrop{background:rgba(7,60,118,.55)}
+    .editor-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);background:#f8fafc}
+    .editor-dialog-header h2{margin:0;font-size:18px;color:var(--navy)}
+    .editor-dialog-close{min-width:44px;min-height:44px;border:0;border-radius:9px;background:#eaf0f7;color:#334155;font-size:22px;cursor:pointer}
+    .editor-dialog-body{padding:18px;overflow:auto;max-height:calc(100vh - 120px)}
+    .editor-dialog-body .field{margin-top:10px}
+    .editor-dialog-body .field:first-child{margin-top:0}
+    .welcome-banner{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:18px;box-shadow:var(--shadow)}
+    .welcome-banner img{width:120px;height:auto;object-fit:contain}
+    .welcome-banner strong{display:block;color:var(--navy);font-size:18px;margin-bottom:2px}
+    .welcome-banner span{color:var(--muted);font-size:12px}
+    .language-control{display:flex;align-items:center;gap:7px;color:#e8f4ff;font-size:12px}
+    .language-control select{width:auto;min-width:108px;padding:7px 9px;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff}
+    .language-control select option{color:#17283b;background:#fff}
+    .login-card .language-control{margin-bottom:16px;color:#536777}
+    .login-card .language-control select{width:100%;border-color:#ccd9e5;background:#fff;color:#17283b}
+    @media(max-width:900px){
+      .app-shell{grid-template-columns:1fr}
+      .sidebar{position:relative;height:auto;padding:14px 18px;border-right:0;border-bottom:1px solid var(--line)}
+      .brand{padding:0 0 12px;margin-bottom:12px}
+      .brand img{width:138px}
+      .tabs{flex-direction:row;overflow-x:auto;padding-bottom:2px}
+      .tab{width:auto;white-space:nowrap;padding:9px 13px}
+      .tab.active::after{display:none}
+      .follow-up-menu{width:auto}
+      .follow-up-options{left:0;top:calc(100% + 7px);width:230px}
+      header.topbar{padding:18px 20px}
+      main{padding:20px}
+    }
+    @media(max-width:620px){
+      .login-screen{padding:12px}
+      .login-card{padding:20px;border-radius:12px}
+      .login-card h1{font-size:21px}
+      .login-card .language-control{align-items:stretch;flex-direction:column}
+      header.topbar{align-items:flex-start;flex-direction:column;gap:12px}
+      header.topbar h1{font-size:19px}
+      .topbar-meta{display:flex;width:100%;flex-wrap:wrap;gap:8px}
+      .topbar-meta .status-dot{display:none}
+      .topbar-meta .language-control{flex:1 1 145px}
+      .topbar-meta .language-control select{width:100%}
+      .topbar-meta .user-block{flex:1 1 100%;justify-content:space-between}
+      .topbar-meta .logout{min-height:44px}
+      .notification-button{min-width:44px}
+      .welcome-banner{align-items:flex-start;padding:12px}
+      .welcome-banner img{width:86px}
+      .welcome-banner strong{font-size:16px}
+      .sidebar{padding:10px 12px}
+      .brand{align-items:center}
+      .brand img{width:126px}
+      .tabs{gap:6px}
+      .tab{padding:10px 12px}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .stat{padding:14px}
+      .stat strong{font-size:22px}
+      main{padding:15px}
+      .panel{padding:16px}
+      .toolbar{align-items:stretch}
+      .toolbar > .field,.toolbar > input,.toolbar > select,.toolbar > button{width:100%;max-width:none!important}
+      .toolbar .actions{width:100%}
+      .actions .btn{flex:1 1 100%;min-height:44px}
+      .btn,.tab{min-height:44px}
+      input,select,textarea{font-size:16px}
+      .grid{grid-template-columns:1fr}
+      .filter-grid{grid-template-columns:1fr}
+      .dashboard-stats{grid-template-columns:1fr}
+      .bar-row{grid-template-columns:minmax(90px,120px) 1fr 36px}
+      .editor-dialog,.notification-dialog{width:calc(100% - 16px);max-height:calc(100vh - 16px)}
+      .editor-dialog-body,.notification-dialog-body{padding:14px;max-height:calc(100vh - 100px)}
+      .editor-dialog-header,.notification-dialog-header{padding:12px 14px}
+      .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+      .follow-up-menu{width:100%}
+      .follow-up-options{position:relative;left:auto;top:auto;width:100%;margin-top:6px;box-shadow:none}
+      .follow-up-option{width:100%}
+      .process-flow{display:flex;overflow-x:auto;padding-bottom:5px;scroll-snap-type:x mandatory}
+      .process-step{min-width:150px;scroll-snap-align:start}
+      .process-step:not(:last-child)::after{display:none}
+      .table-wrap{border:0;overflow:visible}
+      table{min-width:0}
+      table thead{display:none}
+      table tbody,table tr,table td{display:block;width:100%}
+      table tbody tr{margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+      table tbody tr:hover td{background:#fff}
+      table td{display:grid;grid-template-columns:minmax(92px,40%) 1fr;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+      table td::before{content:attr(data-label);font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.03em}
+      table td:last-child{border-bottom:0}
+      table td .field,table td form,table td .btn{grid-column:1/-1}
+      table td form{margin-top:4px}
+      table td form .field{margin-top:8px!important}
+      table td input,table td select,table td textarea{width:100%}
+      table td .row-actions{grid-column:1/-1}
+      .matrix-table{min-width:1280px}
+      .matrix-table thead{display:table-header-group}
+      .matrix-table tbody,.matrix-table tr,.matrix-table td{display:table-cell;width:auto}
+      .matrix-table tbody tr{display:table-row;margin:0;border:0;border-radius:0}
+      .matrix-table td{display:table-cell;padding:8px;border-bottom:1px solid var(--line);font-size:12px}
+      .matrix-table td::before{display:none}
+      .matrix-table th:first-child,.matrix-table td:first-child{position:sticky;left:0;z-index:2}
+      .matrix-footfall{min-width:84px}
+      #conversionMatrixTable > .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+      #conversionMatrixTable table{min-width:1280px}
+      .panel h2{font-size:18px}
+      .sub{font-size:13px}
+      .welcome-banner img{width:96px}
+    }
+    @media print{
+      .sidebar,.topbar,.notice,.tabs,.toolbar,.actions,.foot{display:none!important}
+      .app-shell{display:block}.workspace{display:block}main{padding:0}
+      .panel{box-shadow:none;border:0;padding:0}
+    }
+  </style>
+</head>
+<body>
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <h1>BMH Thodupuzha Care Lead Tracker</h1>
+    <p class="login-sub">Select your department and sign in to the prototype workspace.</p>
+    <div class="language-control"><label for="loginLanguage">Language</label><select id="loginLanguage" data-language-select aria-label="Language"><option value="en">English</option><option value="ml">Malayalam</option><option value="ta">Tamil</option><option value="hi">Hindi</option></select></div>
+    <form id="loginForm">
+      <div class="field"><label for="loginRole">Department / role *</label><select id="loginRole" required>
+        <option value="">Select role</option>
+        <option value="opd">OPD Assistants</option>
+        <option value="business">Business Office</option>
+        <option value="operations">Operations Department</option>
+        <option value="radiology">Radiology</option>
+        <option value="pharmacy">Pharmacy</option>
+        <option value="lab">Lab</option>
+        <option value="counselling">Financial Counselling</option>
+        <option value="admission">Admission Department</option>
+        <option value="callCentre">Call Centre</option>
+      </select></div>
+      <div class="field"><label for="loginUsername">Username *</label><input id="loginUsername" autocomplete="username" required placeholder="Enter any prototype username"></div>
+      <div class="field"><label for="loginPassword">Password *</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter any prototype password"></div>
+      <button class="btn" type="submit">Sign in</button>
+      <p id="loginError" class="login-error" role="alert"></p>
+      <p class="login-help">Prototype login: credentials are not assigned. Enter any non-empty username and password. No password is stored.</p>
+    </form>
+  </div>
+</section>
+<div id="appShell" class="app-shell hidden">
+  <dialog id="leadEditorDialog" class="editor-dialog">
+    <div class="editor-dialog-header"><h2 id="leadEditorTitle">View / edit remarks</h2><button id="leadEditorClose" class="editor-dialog-close" type="button" aria-label="Close">×</button></div>
+    <div id="leadEditorBody" class="editor-dialog-body"></div>
+  </dialog>
+  <dialog id="notificationDialog" class="notification-dialog">
+    <div class="notification-dialog-header"><h2 id="notificationTitle">New lead captured</h2><button id="notificationClose" class="editor-dialog-close" type="button" aria-label="Close">×</button></div>
+    <div id="notificationBody" class="notification-dialog-body"></div>
+  </dialog>
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="assets/bmh-logo.jpeg" alt="BMH — More Than Care">
+    </div>
+    <nav class="tabs" aria-label="BMH Thodupuzha Care Lead Tracker modules">
+      <button class="tab active" data-view="dashboard" data-roles="business operations" aria-selected="true">Dashboard</button>
+      <button class="tab" data-view="conversionMatrix" data-roles="business operations" aria-selected="false">Lead Conversion Matrix</button>
+      <button class="tab" data-view="desk" data-roles="opd business operations" aria-selected="false">Lead Capture</button>
+      <button class="tab" data-view="counselling" data-roles="counselling business operations" aria-selected="false">Financial Counselling</button>
+      <button class="tab" data-view="callCentre" data-roles="callCentre business operations" aria-selected="false">Call Centre</button>
+      <div class="follow-up-menu" data-follow-up-menu-container data-roles="admission radiology pharmacy lab business operations">
+        <button class="tab follow-up-trigger" type="button" data-follow-up-menu data-roles="admission radiology pharmacy lab business operations" aria-expanded="false">Follow-up <span class="chevron">▾</span></button>
+        <div class="follow-up-options hidden" data-follow-up-options>
+          <button class="tab follow-up-option" type="button" data-view="ipd" data-roles="admission business operations" aria-selected="false">Admission Department</button>
+          <button class="tab follow-up-option" type="button" data-view="electiveIp" data-roles="business operations" aria-selected="false">Elective IP Follow-up</button>
+          <button class="tab follow-up-option" type="button" data-view="radiology" data-roles="radiology business operations" aria-selected="false">Radiology Follow-up</button>
+          <button class="tab follow-up-option" type="button" data-view="pharmacy" data-roles="pharmacy business operations" aria-selected="false">Pharmacy Follow-up</button>
+          <button class="tab follow-up-option" type="button" data-view="lab" data-roles="lab business operations" aria-selected="false">Lab Follow-up</button>
+        </div>
+      </div>
+      <button class="tab" data-view="report" data-roles="business operations counselling" aria-selected="false">Lead Register</button>
+    </nav>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div><h1>BMH Thodupuzha Care Lead Tracker</h1><p>Lead hand-off • Financial counselling • Admission follow-up</p></div>
+      <div class="topbar-meta"><span class="status-dot"></span><button id="notificationButton" class="notification-button" type="button" aria-label="Notifications">🔔<span id="notificationCount" class="notification-count hidden">0</span></button><div class="language-control"><label for="workspaceLanguage">Language</label><select id="workspaceLanguage" data-language-select aria-label="Language"><option value="en">English</option><option value="ml">Malayalam</option><option value="ta">Tamil</option><option value="hi">Hindi</option></select></div><div class="user-block"><span id="currentUserRole" class="user-role">Prototype workspace</span><button id="logoutButton" class="btn secondary logout" type="button">Sign out</button></div></div>
+    </header>
+    <main>
+  <div class="notice"><strong>Prototype:</strong> This version stores data in this browser only. Use dummy data for testing. Do not enter real patient-identifiable information until the hospital approves access controls, hosting, backups and privacy safeguards.</div>
+  <section class="welcome-banner" aria-label="Welcome">
+    <img src="assets/bmh-logo.jpeg" alt="BMH — More Than Care">
+    <div><strong><span id="welcomePrefix">Welcome,</span> <span id="welcomeUsername"></span></strong><span id="welcomeRole">Prototype workspace</span></div>
+  </section>
+  <section class="process-flow" aria-label="Patient handoff process">
+    <div class="process-step"><strong>1. OPD capture</strong>Assistant photographs the OPD sheet and enters the lead.</div>
+    <div class="process-step"><strong>2. Route</strong>The funnel sends the lead to the right department.</div>
+    <div class="process-step"><strong>3. Follow-up</strong>The routed department updates its follow-up.</div>
+    <div class="process-step"><strong>4. Financial counselling</strong>OP coordinator hands over the patient; counsellor updates status.</div>
+    <div class="process-step"><strong>5. Admission</strong>Admission Department records the final status, ward and bed.</div>
+  </section>
+  <section class="stats" data-roles="business operations">
+    <div class="stat"><small>Total leads</small><strong id="totalLeads">0</strong></div><div class="stat"><small>Pipeline (not converted)</small><strong id="pipelineLeads">0</strong></div><div class="stat"><small>Awaiting counselling</small><strong id="awaitCounselling">0</strong></div><div class="stat"><small>Counselling completed</small><strong id="counselled">0</strong></div><div class="stat"><small>Admitted</small><strong id="admitted">0</strong></div>
+  </section>
+  <section id="view-dashboard" class="view">
+    <div class="panel">
+      <h2>Lead performance dashboard</h2>
+      <p class="sub">Daily IPD leads and consultant doctor performance. Converted leads are those marked “Counselled - converted” by Financial Counselling.</p>
+      <div class="toolbar">
+        <div class="field"><label for="dashboardDateFrom">Created from</label><input id="dashboardDateFrom" type="date"></div>
+        <div class="field"><label for="dashboardDateTo">Created to</label><input id="dashboardDateTo" type="date"></div>
+        <button class="btn secondary" type="button" id="clearDashboardFilters">Clear filters</button>
+        <button class="btn secondary" type="button" id="loadDemoData">Load demo data</button>
+        <button class="btn danger" type="button" id="removeDemoData">Remove demo data</button>
+        <button class="btn green" type="button" id="exportDashboardCsv">Export dashboard CSV</button>
+      </div>
+      <div class="filter-grid">
+        <div class="field"><label for="dashboardSearch">Search</label><input id="dashboardSearch" placeholder="Patient, UHID, billing number or lead ID"></div>
+        <div class="field"><label for="dashboardDepartment">Department</label><select id="dashboardDepartment"><option value="">All departments</option><option>Orthopaedics</option><option>General Medicine</option><option>Cardiology</option><option>Neurology</option><option>Urology</option><option>General Surgery</option><option>Gynaecology</option><option>Paediatrics</option><option>Other</option></select></div>
+        <div class="field"><label for="dashboardConsultant">Consultant doctor</label><select id="dashboardConsultant"><option value="">All consultants</option></select></div>
+        <div class="field"><label for="dashboardPayer">Payer type</label><select id="dashboardPayer"><option value="">All payer types</option><option>Cash</option><option>Insurance</option><option>Corporate</option><option>Not recorded</option></select></div>
+        <div class="field"><label for="dashboardCounsellingStatus">Counselling status</label><select id="dashboardCounsellingStatus"><option value="">All counselling statuses</option><option>Awaiting patient</option><option>Arrived - counselling pending</option><option>Counselling in progress</option><option>Counselled - converted</option><option>Counselled - not converted</option><option>Deferred</option></select></div>
+        <div class="field"><label for="dashboardIpdStatus">IPD admission status</label><select id="dashboardIpdStatus"><option value="">All IPD statuses</option><option>Not reviewed</option><option>Follow-up required</option><option>Admitted</option><option>Not admitted</option><option>Deferred</option></select></div>
+      </div>
+      <p class="muted">Demo records use fictional details and are added without changing existing leads.</p>
+      <div class="dashboard-stats">
+        <div class="dashboard-stat"><small>IPD leads generated</small><strong id="dashboardLeadTotal">0</strong></div>
+        <div class="dashboard-stat"><small>Leads converted by counselling</small><strong id="dashboardConvertedTotal">0</strong></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Lead analysis</h2>
+      <p class="sub">Choose a view to compare generated leads, counselling conversions and admissions.</p>
+      <div class="toolbar">
+        <div class="field"><label for="dashboardAnalysis">Analysis by</label><select id="dashboardAnalysis"><option value="department">Department-wise</option><option value="doctor">Doctor-wise</option><option value="date">Date-wise</option><option value="month">Month-wise</option></select></div>
+      </div>
+      <div id="dashboardAnalysisChart"></div>
+      <div id="dashboardAnalysisTable"></div>
+    </div>
+    <div class="panel">
+      <h2>IPD leads per day</h2>
+      <p class="sub">Counts are based on the date each lead was created.</p>
+      <div id="dailyLeadChart"></div>
+    </div>
+    <div class="panel">
+      <h2>Consultant doctor performance</h2>
+      <p class="sub">Lead counts and conversion rate by consultant / referring doctor and OPD department.</p>
+      <div id="doctorLeadTable"></div>
+    </div>
+    <div class="panel">
+      <h2>Payer and approximate amount summary</h2>
+      <p class="sub">Financial counselling estimates grouped by payer type for the selected date range.</p>
+      <div id="payerSummaryTable"></div>
+    </div>
+  </section>
+
+  <section id="view-conversionMatrix" class="view hidden">
+    <div class="panel">
+      <h2>Lead Conversion Matrix</h2>
+      <p class="sub">Monthly lead conversion by funnel. Enter OP footfall manually for each month; conversion counts update from captured leads.</p>
+      <div class="toolbar">
+        <div class="field"><label for="conversionMatrixFunnel">Funnel</label><select id="conversionMatrixFunnel"><option value="">All funnels</option><option>IP Advised</option><option>MRI</option><option>CT</option><option>USG</option><option>Pharmacy</option><option>Lab</option></select></div>
+        <div class="field"><label for="conversionMatrixYear">Matrix year</label><select id="conversionMatrixYear"></select></div>
+      </div>
+      <div id="conversionMatrixTable"></div>
+    </div>
+  </section>
+
+  <section id="view-desk" class="view">
+    <div class="panel"><h2>Generate a new lead</h2><p class="sub">Capture the patient lead and route it to the appropriate follow-up module.</p>
+      <form id="leadForm"><div class="grid">
+        <div class="field"><label for="patientId">UHID *</label><input id="patientId" type="text" inputmode="numeric" minlength="10" maxlength="10" pattern="0000[0-9]{6}" required placeholder="0000102302" title="Enter 10 digits: 0000 followed by six changing digits"></div>
+        <div class="field"><label for="patientName">Patient name *</label><input id="patientName" required placeholder="Patient name"></div>
+        <div class="field"><label for="age">Age *</label><input id="age" type="number" inputmode="numeric" min="0" max="120" step="1" required placeholder="Age in years"></div>
+        <div class="field"><label for="phone">Contact number *</label><input id="phone" type="tel" inputmode="tel" required placeholder="Contact number"></div>
+        <div class="field"><label for="department">OPD department *</label><select id="department" required><option value="">Select department</option></select></div>
+        <div class="field"><label for="doctor">Referring doctor *</label><select id="doctor" required disabled><option value="">Select department first</option></select></div>
+        <div class="field"><label for="assistant">OPD assistant *</label><input id="assistant" required placeholder="Assistant name"></div>
+        <div class="field"><label for="sex">Sex *</label><select id="sex" required><option value="">Select sex</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+        <div class="field"><label for="billingNumber">Billing number *</label><input id="billingNumber" required placeholder="OPD billing number"></div>
+        <div class="field"><label for="funnel">Funnel *</label><select id="funnel" required><option value="">Select funnel</option><option>IP Advised</option><option>MRI</option><option>CT</option><option>USG</option><option>Pharmacy</option><option>Lab</option></select></div>
+        <div class="field"><label for="advisedFor">Advised For *</label><input id="advisedFor" required placeholder="Procedure / treatment advised"></div>
+        <div class="field"><label for="plannedDate">Planned date *</label><input id="plannedDate" type="date" required></div>
+        <div class="field full"><label for="prescriptionPhoto">Patient prescription photograph (evidence document)</label><input id="prescriptionPhoto" type="file" accept="image/*" capture="environment"><small class="muted">Choose a clear photograph. Maximum file size: 2 MB.</small></div>
+        <div class="field full"><label for="deskRemarks">Initial remarks / hand-off notes</label><textarea id="deskRemarks" placeholder="Optional operational notes. Avoid unnecessary clinical details."></textarea></div>
+      </div><div class="actions"><button class="btn" type="submit">Generate lead & route to follow-up</button><button class="btn secondary" type="reset">Clear form</button></div></form>
+    </div>
+    <div class="panel"><h2>Recently generated leads</h2><p class="sub">Captured leads are routed to the module matching their funnel.</p><div class="toolbar"><div class="field"><label for="deskDateFrom">Created from</label><input id="deskDateFrom" type="date"></div><div class="field"><label for="deskDateTo">Created to</label><input id="deskDateTo" type="date"></div><button class="btn secondary" type="button" data-clear-filters="desk">Clear filters</button></div><div class="filter-grid">
+      <div class="field"><label for="deskSearch">Search</label><input id="deskSearch" placeholder="Patient, UHID, billing number or lead ID"></div>
+      <div class="field"><label for="deskDepartment">Department</label><select id="deskDepartment"><option value="">All departments</option><option>Orthopaedics</option><option>General Medicine</option><option>Cardiology</option><option>Neurology</option><option>Urology</option><option>General Surgery</option><option>Gynaecology</option><option>Paediatrics</option><option>Other</option></select></div>
+      <div class="field"><label for="deskConsultant">Consultant doctor</label><select id="deskConsultant"><option value="">All consultants</option></select></div>
+      <div class="field"><label for="deskPayer">Payer type</label><select id="deskPayer"><option value="">All payer types</option><option>Cash</option><option>Insurance</option><option>Corporate</option><option>Not recorded</option></select></div>
+      <div class="field"><label for="deskCounsellingStatus">Counselling status</label><select id="deskCounsellingStatus"><option value="">All counselling statuses</option><option>Awaiting patient</option><option>Arrived - counselling pending</option><option>Counselling in progress</option><option>Counselled - converted</option><option>Counselled - not converted</option><option>Deferred</option></select></div>
+      <div class="field"><label for="deskIpdStatus">IPD admission status</label><select id="deskIpdStatus"><option value="">All IPD statuses</option><option>Not reviewed</option><option>Follow-up required</option><option>Admitted</option><option>Not admitted</option><option>Deferred</option></select></div>
+    </div><div id="recentLeads"></div></div>
+    <div class="panel"><h2>Lead Capture analysis</h2><p class="sub">Compare captured leads by department, doctor, funnel, age, sex, billing number or date.</p><div class="toolbar"><div class="field"><label for="deskAnalysis">Analysis by</label><select id="deskAnalysis"><option value="department">Department-wise</option><option value="doctor">Doctor-wise</option><option value="funnel">Funnel-wise</option><option value="age">Age-wise</option><option value="sex">Sex-wise</option><option value="billingNumber">Billing number-wise</option><option value="date">Date-wise</option><option value="month">Month-wise</option></select></div></div><div id="deskAnalysisChart"></div><div id="deskAnalysisTable"></div></div>
+  </section>
+
+  <section id="view-counselling" class="view hidden"><div class="panel"><h2>Financial Counselling module</h2><p class="sub">Monitor the OP coordinator handoff, confirm patient arrival, record payer and estimate details, update counselling outcome, and add remarks.</p><div class="toolbar"><input id="counsellingSearch" placeholder="Search patient, UHID, billing number or lead ID..."><div class="field"><label for="counsellingDateFrom">Created from</label><input id="counsellingDateFrom" type="date"></div><div class="field"><label for="counsellingDateTo">Created to</label><input id="counsellingDateTo" type="date"></div><div class="field"><label for="counsellingPlannedDateFrom">Planned date from</label><input id="counsellingPlannedDateFrom" type="date"></div><div class="field"><label for="counsellingPlannedDateTo">Planned date to</label><input id="counsellingPlannedDateTo" type="date"></div><button class="btn secondary" type="button" data-clear-filters="counselling">Clear filters</button><span class="muted" id="counsellingCount"></span></div><div class="filter-grid">
+    <div class="field"><label for="counsellingDepartment">Department</label><select id="counsellingDepartment"><option value="">All departments</option><option>Orthopaedics</option><option>General Medicine</option><option>Cardiology</option><option>Neurology</option><option>Urology</option><option>General Surgery</option><option>Gynaecology</option><option>Paediatrics</option><option>Other</option></select></div>
+    <div class="field"><label for="counsellingConsultant">Consultant doctor</label><select id="counsellingConsultant"><option value="">All consultants</option></select></div>
+    <div class="field"><label for="counsellingFunnel">Funnel</label><select id="counsellingFunnel"><option value="">All funnels</option><option>IP Advised</option><option>MRI</option><option>CT</option><option>USG</option><option>Pharmacy</option><option>Lab</option></select></div>
+    <div class="field"><label for="counsellingPayer">Payer type</label><select id="counsellingPayer"><option value="">All payer types</option><option>Cash</option><option>Insurance</option><option>Corporate</option><option>Not recorded</option></select></div>
+    <div class="field"><label for="counsellingCounsellingStatus">Counselling status</label><select id="counsellingCounsellingStatus"><option value="">All counselling statuses</option><option>Awaiting patient</option><option>Arrived - counselling pending</option><option>Counselling in progress</option><option>Counselled - converted</option><option>Counselled - not converted</option><option>Deferred</option></select></div>
+    <div class="field"><label for="counsellingIpdStatus">IPD admission status</label><select id="counsellingIpdStatus"><option value="">All IPD statuses</option><option>Not reviewed</option><option>Follow-up required</option><option>Admitted</option><option>Not admitted</option><option>Deferred</option></select></div>
+  </div><div id="counsellingTable"></div></div><div class="panel"><h2>Financial Counselling analysis</h2><p class="sub">Compare counselling leads by outcome, payer, arrival, handoff, department or date.</p><div class="toolbar"><div class="field"><label for="counsellingAnalysis">Analysis by</label><select id="counsellingAnalysis"><option value="counsellingStatus">Counselling status-wise</option><option value="payer">Payer-wise</option><option value="arrival">Arrival-wise</option><option value="coordinatorHandoff">Coordinator handoff-wise</option><option value="department">Department-wise</option><option value="doctor">Doctor-wise</option><option value="date">Date-wise</option><option value="month">Month-wise</option></select></div></div><div id="counsellingAnalysisChart"></div><div id="counsellingAnalysisTable"></div></div></section>
+
+  <section id="view-ipd" class="view hidden"><div class="panel"><h2>Admission Department module</h2><p class="sub">Counselling-converted IP Advised leads appear here. Update the admission status, select the ward, record the bed number and updater.</p><div class="toolbar"><input id="ipdSearch" placeholder="Search patient, UHID, billing number or lead ID..."><div class="field"><label for="ipdDateFrom">Created from</label><input id="ipdDateFrom" type="date"></div><div class="field"><label for="ipdDateTo">Created to</label><input id="ipdDateTo" type="date"></div><button class="btn secondary" type="button" data-clear-filters="ipd">Clear filters</button><span class="muted" id="ipdCount"></span></div><div class="filter-grid">
+    <div class="field"><label for="ipdDepartment">Department</label><select id="ipdDepartment"><option value="">All departments</option><option>Orthopaedics</option><option>General Medicine</option><option>Cardiology</option><option>Neurology</option><option>Urology</option><option>General Surgery</option><option>Gynaecology</option><option>Paediatrics</option><option>Other</option></select></div>
+    <div class="field"><label for="ipdConsultant">Consultant doctor</label><select id="ipdConsultant"><option value="">All consultants</option></select></div>
+    <div class="field"><label for="ipdPayer">Payer type</label><select id="ipdPayer"><option value="">All payer types</option><option>Cash</option><option>Insurance</option><option>Corporate</option><option>Not recorded</option></select></div>
+    <div class="field"><label for="ipdCounsellingStatus">Counselling status</label><select id="ipdCounsellingStatus"><option value="">All counselling statuses</option><option>Awaiting patient</option><option>Arrived - counselling pending</option><option>Counselling in progress</option><option>Counselled - converted</option><option>Counselled - not converted</option><option>Deferred</option></select></div>
+    <div class="field"><label for="ipdIpdStatus">Admission status</label><select id="ipdIpdStatus"><option value="">All admission statuses</option><option>Not reviewed</option><option>Follow-up required</option><option>Admitted</option><option>Not admitted</option><option>Deferred</option></select></div>
+  </div><div id="ipdTable"></div></div><div class="panel"><h2>Admission Department analysis</h2><p class="sub">Compare admission leads by final status, counselling outcome, payer, department or date.</p><div class="toolbar"><div class="field"><label for="ipdAnalysis">Analysis by</label><select id="ipdAnalysis"><option value="admissionStatus">Admission status-wise</option><option value="counsellingStatus">Counselling status-wise</option><option value="payer">Payer-wise</option><option value="department">Department-wise</option><option value="doctor">Doctor-wise</option><option value="date">Date-wise</option><option value="month">Month-wise</option></select></div></div><div id="ipdAnalysisChart"></div><div id="ipdAnalysisTable"></div></div></section>
+
+  <section id="view-electiveIp" class="view hidden"><div class="panel"><h2>Elective IP Follow-up module</h2><p class="sub">IP Advised patients are followed up within 24 hours, 3 days and 5 days. Each follow-up unlocks only after the previous follow-up is completed with remarks.</p><div class="toolbar"><input id="electiveIpSearch" placeholder="Search patient, UHID, billing number or lead ID..."><div class="field"><label for="electiveIpDateFrom">Created from</label><input id="electiveIpDateFrom" type="date"></div><div class="field"><label for="electiveIpDateTo">Created to</label><input id="electiveIpDateTo" type="date"></div><button class="btn secondary" type="button" data-clear-filters="electiveIp">Clear filters</button><span class="muted" id="electiveIpCount"></span></div><div class="filter-grid">
+    <div class="field"><label for="electiveIpDepartment">Department</label><select id="electiveIpDepartment"><option value="">All departments</option><option>Orthopaedics</option><option>General Medicine</option><option>Cardiology</option><option>Neurology</option><option>Urology</option><option>General Surgery</option><option>Gynaecology</option><option>Paediatrics</option><option>Other</option></select></div>
+    <div class="field"><label for="electiveIpConsultant">Consultant doctor</label><select id="electiveIpConsultant"><option value="">All consultants</option></select></div>
+    <div class="field"><label for="electiveIpIpdStatus">Final patient status</label><select id="electiveIpIpdStatus"><option value="">All final statuses</option><option>Not reviewed</option><option>Follow-up required</option><option>Admitted</option><option>Not admitted</option><option>Deferred</option></select></div>
+  </div><div id="electiveIpTable"></div></div><div class="panel"><h2>Elective IP Follow-up analysis</h2><p class="sub">Compare staged follow-up completion and final patient status.</p><div class="toolbar"><div class="field"><label for="electiveIpAnalysis">Analysis by</label><select id="electiveIpAnalysis"><option value="stage1">1st follow-up status-wise</option><option value="stage2">2nd follow-up status-wise</option><option value="stage3">3rd follow-up status-wise</option><option value="admissionStatus">Final status-wise</option><option value="department">Department-wise</option><option value="doctor">Doctor-wise</option><option value="date">Date-wise</option><option value="month">Month-wise</option></select></div></div><div id="electiveIpAnalysisChart"></div><div id="electiveIpAnalysisTable"></div></div></section>
+
+  <section id="view-callCentre" class="view hidden"><div class="panel"><h2>Call Centre - Elective IP Follow-up</h2><p class="sub">Call Centre follows IP Advised patients within 24 hours, 3 days and 5 days. Each stage unlocks only after the previous stage is completed with remarks.</p><div class="toolbar"><input id="callCentreSearch" placeholder="Search patient, UHID, billing number or lead ID..."><div class="field"><label for="callCentreDateFrom">Created from</label><input id="callCentreDateFrom" type="date"></div><div class="field"><label for="callCentreDateTo">Created to</label><input id="callCentreDateTo" type="date"></div><button class="btn secondary" type="button" data-clear-filters="callCentre">Clear filters</button><span class="muted" id="callCentreCount"></span></div><div class="filter-grid">
+    <div class="field"><label for="callCentreDepartment">Department</label><select id="callCentreDepartment"><option value="">All departments</option><option>Orthopaedics</option><option>General Medicine</option><option>Cardiology</option><option>Neurology</option><option>Urology</option><option>General Surgery</option><option>Gynaecology</option><option>Paediatrics</option><option>Other</option></select></div>
+    <div class="field"><label for="callCentreConsultant">Consultant doctor</label><select id="callCentreConsultant"><option value="">All consultants</option></select></div>
+    <div class="field"><label for="callCentreIpdStatus">Final patient status</label><select id="callCentreIpdStatus"><option value="">All final statuses</option><option>Not reviewed</option><option>Follow-up required</option><option>Admitted</option><option>Not admitted</option><option>Deferred</option></select></div>
+  </div><div id="callCentreTable"></div></div><div class="panel"><h2>Call Centre analysis</h2><p class="sub">Compare staged follow-up completion and final patient status.</p><div class="toolbar"><div class="field"><label for="callCentreAnalysis">Analysis by</label><select id="callCentreAnalysis"><option value="stage1">1st follow-up status-wise</option><option value="stage2">2nd follow-up status-wise</option><option value="stage3">3rd follow-up status-wise</option><option value="admissionStatus">Final status-wise</option><option value="department">Department-wise</option><option value="doctor">Doctor-wise</option><option value="date">Date-wise</option><option value="month">Month-wise</option></select></div></div><div id="callCentreAnalysisChart"></div><div id="callCentreAnalysisTable"></div></div></section>
+
+  <section id="view-radiology" class="view hidden"><div class="panel"><h2>Radiology follow-up module</h2><p class="sub">MRI, USG and CT leads are routed here for scheduling, contact and follow-up updates.</p><div class="toolbar"><input id="radiologySearch" placeholder="Search patient, UHID, billing number or lead ID..."><div class="field"><label for="radiologyDateFrom">Created from</label><input id="radiologyDateFrom" type="date"></div><div class="field"><label for="radiologyDateTo">Created to</label><input id="radiologyDateTo" type="date"></div><div class="field"><label for="radiologyFollowUpStatus">Follow-up status</label><select id="radiologyFollowUpStatus"><option value="">All follow-up statuses</option><option>Awaiting follow-up</option><option>Contacted</option><option>Follow-up scheduled</option><option>Completed</option><option>Not reachable</option><option>Deferred</option></select></div><button class="btn secondary" type="button" data-clear-filters="radiology">Clear filters</button><span class="muted" id="radiologyCount"></span></div><div id="radiologyTable"></div></div>  <div class="panel"><h2>Radiology analysis</h2><p class="sub">Compare follow-up leads by status, department, doctor or date.</p><div class="toolbar"><div class="field"><label for="radiologyAnalysis">Analysis by</label><select id="radiologyAnalysis"><option value="followUpStatus">Follow-up status-wise</option><option value="department">Department-wise</option><option value="doctor">Doctor-wise</option><option value="date">Date-wise</option><option value="month">Month-wise</option></select></div></div><div id="radiologyAnalysisChart"></div><div id="radiologyAnalysisTable"></div></div></section>
+
+  <section id="view-pharmacy" class="view hidden"><div class="panel"><h2>Pharmacy follow-up module</h2><p class="sub">Pharmacy funnel leads are routed here for drug advice and follow-up updates.</p><div class="toolbar"><input id="pharmacySearch" placeholder="Search patient, UHID, billing number or lead ID..."><div class="field"><label for="pharmacyDateFrom">Created from</label><input id="pharmacyDateFrom" type="date"></div><div class="field"><label for="pharmacyDateTo">Created to</label><input id="pharmacyDateTo" type="date"></div><div class="field"><label for="pharmacyFollowUpStatus">Follow-up status</label><select id="pharmacyFollowUpStatus"><option value="">All follow-up statuses</option><option>Awaiting follow-up</option><option>Contacted</option><option>Follow-up scheduled</option><option>Completed</option><option>Not reachable</option><option>Deferred</option></select></div><button class="btn secondary" type="button" data-clear-filters="pharmacy">Clear filters</button><span class="muted" id="pharmacyCount"></span></div><div id="pharmacyTable"></div></div>  <div class="panel"><h2>Pharmacy analysis</h2><p class="sub">Compare follow-up leads by status, department, doctor or date.</p><div class="toolbar"><div class="field"><label for="pharmacyAnalysis">Analysis by</label><select id="pharmacyAnalysis"><option value="followUpStatus">Follow-up status-wise</option><option value="department">Department-wise</option><option value="doctor">Doctor-wise</option><option value="date">Date-wise</option><option value="month">Month-wise</option></select></div></div><div id="pharmacyAnalysisChart"></div><div id="pharmacyAnalysisTable"></div></div></section>
+
+  <section id="view-lab" class="view hidden"><div class="panel"><h2>Lab follow-up module</h2><p class="sub">Lab advice funnel leads are routed here for test scheduling and follow-up updates.</p><div class="toolbar"><input id="labSearch" placeholder="Search patient, UHID, billing number or lead ID..."><div class="field"><label for="labDateFrom">Created from</label><input id="labDateFrom" type="date"></div><div class="field"><label for="labDateTo">Created to</label><input id="labDateTo" type="date"></div><div class="field"><label for="labFollowUpStatus">Follow-up status</label><select id="labFollowUpStatus"><option value="">All follow-up statuses</option><option>Awaiting follow-up</option><option>Contacted</option><option>Follow-up scheduled</option><option>Completed</option><option>Not reachable</option><option>Deferred</option></select></div><button class="btn secondary" type="button" data-clear-filters="lab">Clear filters</button><span class="muted" id="labCount"></span></div><div id="labTable"></div></div>  <div class="panel"><h2>Lab analysis</h2><p class="sub">Compare follow-up leads by status, department, doctor or date.</p><div class="toolbar"><div class="field"><label for="labAnalysis">Analysis by</label><select id="labAnalysis"><option value="followUpStatus">Follow-up status-wise</option><option value="department">Department-wise</option><option value="doctor">Doctor-wise</option><option value="date">Date-wise</option><option value="month">Month-wise</option></select></div></div><div id="labAnalysisChart"></div><div id="labAnalysisTable"></div></div></section>
+
+  <section id="view-report" class="view hidden"><div class="panel"><h2>Central lead register</h2><p class="sub">Consolidated view for the Business Office. Export the lead register for the active filters.</p><div class="toolbar"><input id="reportSearch" placeholder="Search patient, UHID, billing number or lead ID..."><div class="field"><label for="reportDateFrom">Created from</label><input id="reportDateFrom" type="date"></div><div class="field"><label for="reportDateTo">Created to</label><input id="reportDateTo" type="date"></div><button class="btn secondary" type="button" data-clear-filters="report">Clear filters</button><div class="actions" style="margin:0"><button class="btn green" id="exportCsv">Export CSV</button><button class="btn secondary" id="printReport">Print</button></div></div><div class="filter-grid">
+    <div class="field"><label for="reportDepartment">Department</label><select id="reportDepartment"><option value="">All departments</option><option>Orthopaedics</option><option>General Medicine</option><option>Cardiology</option><option>Neurology</option><option>Urology</option><option>General Surgery</option><option>Gynaecology</option><option>Paediatrics</option><option>Other</option></select></div>
+    <div class="field"><label for="reportConsultant">Consultant doctor</label><select id="reportConsultant"><option value="">All consultants</option></select></div>
+    <div class="field"><label for="reportPayer">Payer type</label><select id="reportPayer"><option value="">All payer types</option><option>Cash</option><option>Insurance</option><option>Corporate</option><option>Not recorded</option></select></div>
+    <div class="field"><label for="reportCounsellingStatus">Counselling status</label><select id="reportCounsellingStatus"><option value="">All counselling statuses</option><option>Awaiting patient</option><option>Arrived - counselling pending</option><option>Counselling in progress</option><option>Counselled - converted</option><option>Counselled - not converted</option><option>Deferred</option></select></div>
+    <div class="field"><label for="reportIpdStatus">IPD admission status</label><select id="reportIpdStatus"><option value="">All IPD statuses</option><option>Not reviewed</option><option>Follow-up required</option><option>Admitted</option><option>Not admitted</option><option>Deferred</option></select></div>
+  </div><div id="reportTable"></div></div><div class="panel"><h2>Lead Register analysis</h2><p class="sub">Compare the combined register by department, doctor, funnel, status, payer or date.</p><div class="toolbar"><div class="field"><label for="reportAnalysis">Analysis by</label><select id="reportAnalysis"><option value="department">Department-wise</option><option value="doctor">Doctor-wise</option><option value="funnel">Funnel-wise</option><option value="counsellingStatus">Counselling status-wise</option><option value="admissionStatus">Admission status-wise</option><option value="payer">Payer-wise</option><option value="date">Date-wise</option><option value="month">Month-wise</option></select></div></div><div id="reportAnalysisChart"></div><div id="reportAnalysisTable"></div></div></section>
+  <div class="foot">BMH Thodupuzha Care Lead Tracker • Process prototype for internal workflow validation</div>
+</main>
+  </div>
+</div>
+<script src="app.js"></script>
+</body></html>
